@@ -171,17 +171,10 @@ export function UploadModal({
               <X className='w-4 h-4' />
             </Button>
           </div>
-          <p className='text-sm text-muted-foreground'>
-            Sources let QueryBook LLM base its responses on the information that
-            matters most to you.
-          </p>
-          <p className='text-xs text-muted-foreground'>
-            (Examples: marketing plans, course reading, research notes, meeting
-            transcripts, sales documents, etc.)
-          </p>
         </DialogHeader>
 
-        <div className='space-y-6'>
+        {/* 👇 scrollable container */}
+        <div className='space-y-6 max-h-[80vh] overflow-y-auto pr-2'>
           {error && (
             <div className='flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg'>
               <AlertCircle className='w-4 h-4 text-destructive' />
@@ -232,42 +225,14 @@ export function UploadModal({
           </div>
 
           {/* Source Type Options */}
-          <div className='grid grid-cols-3 gap-4'>
-            {/* Google Drive */}
-            <Card className='p-4 hover:bg-accent cursor-pointer transition-colors'>
-              <div className='flex items-center gap-3'>
-                <FolderOpen className='w-5 h-5 text-muted-foreground' />
-                <div>
-                  <p className='font-medium text-sm'>Google Drive</p>
-                </div>
-              </div>
-              <div className='flex gap-2 mt-3'>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  className='text-xs bg-transparent'
-                >
-                  <FileText className='w-3 h-3 mr-1' />
-                  Google Docs
-                </Button>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  className='text-xs bg-transparent'
-                >
-                  <Presentation className='w-3 h-3 mr-1' />
-                  Google Slides
-                </Button>
-              </div>
-            </Card>
-
+          <div className='grid grid-cols-2 gap-4'>
             {/* Link */}
-            <Card className='p-4 hover:bg-accent cursor-pointer transition-colors'>
-              <div className='flex items-center gap-3 mb-3'>
+            <Card className='p-3 hover:bg-accent cursor-pointer transition-colors'>
+              <div className='flex items-center gap-3 mb-2'>
                 <Link className='w-5 h-5 text-muted-foreground' />
                 <p className='font-medium text-sm'>Link</p>
               </div>
-              <div className='flex gap-2'>
+              <div className='flex gap-1'>
                 <Button
                   variant='outline'
                   size='sm'
@@ -290,7 +255,7 @@ export function UploadModal({
             </Card>
 
             {/* Paste Text */}
-            <Card className='p-4 hover:bg-accent cursor-pointer transition-colors'>
+            <Card className='p-3 hover:bg-accent cursor-pointer transition-colors'>
               <div className='flex items-center gap-3 mb-3'>
                 <FileText className='w-5 h-5 text-muted-foreground' />
                 <p className='font-medium text-sm'>Paste text</p>
@@ -318,7 +283,7 @@ export function UploadModal({
                   value={pastedText}
                   onChange={(e) => setPastedText(e.target.value)}
                   placeholder='Paste text here*'
-                  className='min-h-32 bg-background border-border'
+                  className='min-h-32 max-h-32 bg-background border-border'
                   disabled={isProcessing}
                 />
               </div>

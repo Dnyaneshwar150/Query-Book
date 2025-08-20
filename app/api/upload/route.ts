@@ -91,6 +91,44 @@ export async function POST(req: Request) {
               metadata: { ...d.metadata, name, type, id, createdAt, siteUrl },
             }),
         );
+      } else if (type === "pdf") {
+        if (!content) {
+          return NextResponse.json(
+            { message: "PDF content (path or base64) is required" },
+            { status: 400 },
+          );
+        }
+
+        // Temporary file path to store the PDF
+        const tempFilePath = path.join(process.cwd(), "temp.pdf");
+
+        // If the content is base64 string, write it to disk
+        if (content.startsWith("JVBER")) {
+          const buffer = Buffer.from(content, "base64");
+          await fs.writeFile(tempFilePath, buffer);
+        } else {
+          // If it's already a file path, just use it
+          await fs.writeFile(tempFilePath, content);
+        }
+
+        // Initialize PDFLoader with pdfjs
+        const loader = new PDFLoader(tempFilePath, {
+          pdfjs: () => Promise.resolve(pdfjs as any),
+        });
+
+        docs = await loader.load();
+
+        // Attach your own metadata
+        docs = docs.map(
+          (d) =>
+            new Document({
+              pageContent: d.pageContent,
+              metadata: { ...d.metadata, name, type, id, createdAt },
+            }),
+        );
+
+        // Delete temp file after processing
+        await fs.unlink(tempFilePath);
       } else {
         /* ---------- 🆕  PLAIN-TEXT BRANCH (unchanged) -- */
         if (!content) {

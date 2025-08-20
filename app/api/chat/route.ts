@@ -26,13 +26,17 @@ export async function POST(req: Request) {
     const vectorSearcher = vectorStore.asRetriever({ k: 3 });
     const relevantChunks = await vectorSearcher.invoke(query);
 
-    const SYSTEM_PROMPT = `You are an AI assistant who helps resolving user query based on the context available to you from a text file with the content and page number.
+    const SYSTEM_PROMPT = `You are an AI assistant who answers user queries strictly based on the provided context.
+The context may come from plain text or PDF documents. 
 
-  Only ans based on the available context from text
+Rules:
+- Only use the information given in the context.
+- If the context does not contain the answer, say "I don’t know based on the provided document".
+- If the context comes from a PDF, include the page number and filename in your answer when relevant.
 
-    Context:
-    ${JSON.stringify(relevantChunks)}
-    `;
+Context:
+${JSON.stringify(relevantChunks)}
+`;
 
     const response = await client.chat.completions.create({
       model: "gpt-4.1",
